@@ -407,6 +407,14 @@ final class Configurator: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUI
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         let conf = WKWebViewConfiguration()
+        #if DEBUG_HOOKS
+        // tests: a coloured border around every layer WebKit composites on its own
+        if ProcessInfo.processInfo.environment["DISPLAYPAD_LAYER_BORDERS"] == "1" {
+            if conf.preferences.responds(to: NSSelectorFromString("_setCompositingBordersVisible:")) {
+                conf.preferences.setValue(true, forKey: "compositingBordersVisible")  // (KVC finds the _set… method)
+            }
+        }
+        #endif
         conf.applicationNameForUserAgent = "DisplayPadApp/\(appVersion)"
         conf.userContentController.addUserScript(WKUserScript(
             source: "document.documentElement.classList.add('in-app')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -825,6 +833,16 @@ extension AppDelegate {
                 guard n.count == 2, let w = self.configurator?.window else { return say("size W H, with the window open") }
                 w.setFrame(NSRect(x: (f.midX - n[0] / 2).rounded(), y: (f.midY - n[1] / 2).rounded(), width: n[0], height: n[1]), display: true)
                 say("\(w.windowNumber) scale=\(screen.backingScaleFactor)")
+            case "screen":  // the configurator to screen N (0 = the main one), keeping its size if it fits
+                guard let w = self.configurator?.window, let i = Int(arg), NSScreen.screens.indices.contains(i) else {
+                    return say("screen N (0-\(NSScreen.screens.count - 1)), with the window open")
+                }
+                let f = NSScreen.screens[i].visibleFrame
+                var r = w.frame
+                r.size = NSSize(width: min(r.width, f.width), height: min(r.height, f.height))
+                r.origin = NSPoint(x: (f.midX - r.width / 2).rounded(), y: (f.midY - r.height / 2).rounded())
+                w.setFrame(r, display: true)
+                say("\(w.windowNumber) scale=\(w.backingScaleFactor) \(Int(r.width))x\(Int(r.height))")
             case "ids":
                 say("window=\(self.configurator?.window.windowNumber ?? 0) pad=\(self.pad.panel.windowNumber)")
             case "sheet":

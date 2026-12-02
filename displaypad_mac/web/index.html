@@ -237,14 +237,17 @@ dialog.np-dlg h2 { margin: 0 0 12px; }
   background: linear-gradient(90deg, #6a6a74, #e4e4ec); clip-path: polygon(0 100%, 100% 0, 86% 100%); }
 .device-foot { flex: 1; min-width: 0; display: flex; justify-content: space-between; color: #6f6f7a; font-size: 10px; letter-spacing: .08em; }
 .device-foot span { max-width: calc(50% - 5.4cqi - 6px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* clear of the mark */
-.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.5cqi; transform-style: preserve-3d; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.5cqi; }
 /* a key is the screen set inside a thick clear cap: the glass walls catch the light around the screen,
-   the cap's lower wall shows under it, and it stands off the plate. Pressing pushes it in. */
+   the cap's lower wall shows under it, and it stands off the plate. Pressing pushes it in.
+   The keys are drawn flat on the plate, with no 3D of their own (no translateZ): WebKit sometimes
+   stops drawing such layers, after the window moves to a screen with another scale, and the
+   plate stayed empty until the next move. The walls and the shadow give the depth. */
 .key { --cap: 8%; --wall: .5cqi; --rim: rgba(255,255,255,.36); --glow: rgba(120,160,255,.1); --ring: 0 0 transparent;
   position: relative; aspect-ratio: 1; padding: var(--cap); border: 0; overflow: hidden;
   border-radius: calc(var(--face-r, 11.76) * .84% + 8%);
   background: linear-gradient(165deg, rgba(222,232,255,.5), rgba(150,168,210,.26) 38%, rgba(110,128,175,.22) 70%, rgba(170,188,230,.36));
-  transform: translateZ(8px); transition: transform .1s ease, box-shadow .15s, opacity .15s;
+  top: 0; transition: top .1s ease, box-shadow .15s, opacity .15s;
   box-shadow: var(--ring), inset 0 0 0 1px var(--rim), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.35),
     0 var(--wall) 0 rgba(150,166,205,.38), 0 calc(var(--wall) * 1.8) 1.3cqi rgba(0,0,0,.65), 0 0 2.6cqi var(--glow); }
 /* the glass's top surface: a reflection over the whole cap */
@@ -253,7 +256,7 @@ dialog.np-dlg h2 { margin: 0 0 12px; }
     radial-gradient(120% 60% at 50% 118%, rgba(255,255,255,.08), transparent 60%); }
 .key img { width: 100%; height: 100%; display: block; image-rendering: auto; background: #000;
   border-radius: calc(var(--face-r, 11.76) * 1%); box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 5px rgba(0,0,0,.45); }
-.key:active { --wall: .12cqi; transform: translateZ(2px); }
+.key:active { --wall: .12cqi; top: .38cqi; } /* the cap sinks as much as its lower wall gets thinner */
 @container (max-width: 520px) {
   .dp-plate { --lean: 14deg; padding: 4.6cqi 5cqi 5cqi; border-radius: 2cqi; }
   .grid { gap: 2cqi; }
@@ -287,7 +290,7 @@ html.booting #app { opacity: 0; pointer-events: none; animation: boot-failsafe 0
 .boot-scr.lit::before { animation: none; opacity: 1; }
 .boot-scr.off { opacity: 0; }
 @keyframes scr-on { 0% { opacity: 0; } 25% { opacity: 1; filter: brightness(2.3) saturate(.6); } 100% { opacity: 1; filter: none; } }
-.boot-sweep { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; transform: translateZ(14px); transition: opacity .3s; }
+.boot-sweep { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; transition: opacity .3s; } /* over the keys: it comes after them */
 .boot-sweep::before { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
   background: linear-gradient(100deg, transparent, rgba(200,215,255,.16), transparent); animation: boot-sweep 1.5s cubic-bezier(.45,0,.55,1) 1.1s infinite backwards; }
 @keyframes boot-sweep { from { transform: translateX(0); } to { transform: translateX(350%); } }
