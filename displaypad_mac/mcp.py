@@ -45,7 +45,7 @@ Call get_reference once for every key field and action type. Look before you cha
 (list_pages, get_config) and ask before replacing keys the user already uses. Changes are saved at \
 once and appear on the pad within a second; check the look with preview_page and switch the pad \
 with show_page. test_actions runs actions right away and only works if the user allowed it in \
-DisplayPad Settings > AI assistants."""
+DisplayPad Settings > Connections > AI assistants."""
 
 REFERENCE = """\
 DisplayPad for Mac: configuration reference
@@ -69,7 +69,7 @@ KEY FIELDS (all optional; a key with nothing is simply left out)
 - icon_scale: 30-200, size of the emoji or picture in percent (default 100; over 100 zooms in).
 - crop: [left, top, right, bottom] for pictures, as fractions of the picture (0-1), e.g. [0.25, 0, 0.75, 1] for the middle square of a 2:1 picture. Keys are square, so make the cropped area square in pixels or the picture is centred inside it (never stretched). Without crop the middle of the picture covers the key, or, on a key with visible text or fill false, the whole picture is shown smaller. Values past 0-1 zoom out: that part shows the key color (for a 2:1 picture, [0, -0.5, 1, 1.5] shows it whole). upload_image tells the picture's size. Setting a new image without crop drops the old crop.
 - actions: list of actions run in order when the key is pressed. ("action": {...} with a single action is also accepted.)
-- live: {"source": "cpu"} makes the key show something that keeps changing; the pad redraws it by itself. Sources: clock (time and date), cpu, gpu, ram, battery, volume (output), mic (input level), music (what Music or Spotify plays; only an app already open is asked, and macOS asks the user once to allow it), obs (streaming, recording, scene; uses the connection in Settings > OBS), command (with "command": a zsh command, and "every": seconds between runs, 2-3600, default 10; shows the first line it prints). The label is the text shown, with values in braces: clock {time} {time12} {ampm} {seconds} {weekday} {day} {month} {year} {date}; cpu/gpu {value}; ram {value} {used} {total} (GB); battery {value} {state}; volume/mic {value} {state}; music {title} {artist} {app} {state}; obs {status} {scene} {stream_time} {record_time}; command {output} {value}. Without a label: "{time}", "CPU {value}%", "{title}", "{status}"... An emoji or picture stays above the text. "style": "meter" (cpu, gpu, ram, battery, volume, mic, or a command that prints a number 0-100) draws a gauge instead: the label as its title, the number, the last minute as a line and a bar that turns amber at 70% and red at 90% (ram: by memory pressure; battery: when low). A text key turns amber or red when the reading needs attention (OBS live or recording, mic at 0, sound muted, CPU/GPU high, battery low, a failing command); "alert": false keeps its color. Readings are only taken while the key is on the pad or open in the configurator. A command source can only be set by you when the user turned on "Allow running actions" in Settings > AI assistants (otherwise ask them to add it in the configurator). Examples: {"label": "{time}", "live": {"source": "clock"}}; {"label": "CPU", "color": "#1A1A19", "live": {"source": "cpu", "style": "meter"}}.
+- live: {"source": "cpu"} makes the key show something that keeps changing; the pad redraws it by itself. Sources: clock (time and date), cpu, gpu, ram, battery, volume (output), mic (input level), music (what Music or Spotify plays; only an app already open is asked, and macOS asks the user once to allow it), obs (streaming, recording, scene; uses the connection in Settings > Connections > OBS), command (with "command": a zsh command, and "every": seconds between runs, 2-3600, default 10; shows the first line it prints). The label is the text shown, with values in braces: clock {time} {time12} {ampm} {seconds} {weekday} {day} {month} {year} {date}; cpu/gpu {value}; ram {value} {used} {total} (GB); battery {value} {state}; volume/mic {value} {state}; music {title} {artist} {app} {state}; obs {status} {scene} {stream_time} {record_time}; command {output} {value}. Without a label: "{time}", "CPU {value}%", "{title}", "{status}"... An emoji or picture stays above the text. "style": "meter" (cpu, gpu, ram, battery, volume, mic, or a command that prints a number 0-100) draws a gauge instead: the label as its title, the number, the last minute as a line and a bar that turns amber at 70% and red at 90% (ram: by memory pressure; battery: when low). A text key turns amber or red when the reading needs attention (OBS live or recording, mic at 0, sound muted, CPU/GPU high, battery low, a failing command); "alert": false keeps its color. Readings are only taken while the key is on the pad or open in the configurator. A command source can only be set by you when the user turned on "Allow running actions" in Settings > Connections > AI assistants (otherwise ask them to add it in the configurator). Examples: {"label": "{time}", "live": {"source": "clock"}}; {"label": "CPU", "color": "#1A1A19", "live": {"source": "cpu", "style": "meter"}}.
 - folder: {"keys": {"2": spec, "3": spec, ...}} makes the key a folder (keys 2-12; key 1 is the Back key). Make an empty one with {"folder": {"keys": {}}} plus a look (e.g. "emoji": "📁", "label": "Work"), then fill it with set_key on page "<page>/<key>". A folder key may have actions too: they run, then the folder opens. To change a folder key's look use set_key with merge true: replacing the whole key would drop the folder, so set_key refuses that while the folder has keys.
 
 ACTIONS
@@ -85,7 +85,7 @@ ACTIONS
 - {"type": "brightness", "value": "+10"}: the DisplayPad's own backlight, same values.
 - {"type": "delay", "ms": 300}: wait between two actions (e.g. open an app, then send it a shortcut).
 - {"type": "configurator"}: open the DisplayPad configurator in the browser.
-- {"type": "obs", "do": "record"}: controls OBS Studio through its WebSocket server, whichever app is in front (no hotkeys needed in OBS). do: stream (start/stop), record (start/stop), pause (the recording), scene (with "scene": a scene name, or "#2" for the second scene in OBS's Scenes list from the top), next_scene, previous_scene, mute (with "source": an audio source name; empty or missing: every microphone), virtualcam, studio (studio mode on/off), transition (studio mode: preview to program), replay (save the replay buffer). In studio mode scene changes go to the preview. The user sets up the connection in the configurator, Settings > OBS (turn on OBS's WebSocket server and enter its password; you never see it). get_obs_info tells whether OBS can be reached and lists its scenes and sources.
+- {"type": "obs", "do": "record"}: controls OBS Studio through its WebSocket server, whichever app is in front (no hotkeys needed in OBS). do: stream (start/stop), record (start/stop), pause (the recording), scene (with "scene": a scene name, or "#2" for the second scene in OBS's Scenes list from the top), next_scene, previous_scene, mute (with "source": an audio source name; empty or missing: every microphone), virtualcam, studio (studio mode on/off), transition (studio mode: preview to program), replay (save the replay buffer). In studio mode scene changes go to the preview. The user sets up the connection in the configurator, Settings > Connections > OBS (turn on OBS's WebSocket server and enter its password; you never see it). get_obs_info tells whether OBS can be reached and lists its scenes and sources.
 - {"type": "sound", "file": "sounds/applause-1a2b3c.mp3", "volume": 80, "play": "restart"}: plays a sound through the Mac's sound output, for soundboard keys. file: a path returned by upload_sound, one of list_sounds (the sounds already added, and the Mac's alert sounds such as "/System/Library/Sounds/Glass.aiff"), or any file on the Mac ("~/Music/intro.mp3"); MP3, M4A/AAC, WAV, AIFF, CAF or FLAC. volume: 0-100 (default 100). play, for a press while the sound still plays: "restart" (default: from the start again), "toggle" (stops it), "overlap" (another copy on top). While it plays, a ring around the key shows how far it has got. Label sound keys with the sound's name.
 - {"type": "stop_sounds"}: stops every sound playing (a soundboard's Stop key).
 - {"type": "macro", "steps": [...], "play": "once", "delays": "recorded"}: plays keyboard and mouse steps in order. The user usually records one in the configurator (Record… on a Macro action); you cannot record, but you can write or edit the steps:
@@ -283,7 +283,7 @@ def _check_live_commands(svc, raw: dict, new: dict):
     saved = set().union(*(_live_commands(s) for _, _, s in _walk(raw))) if raw else set()
     if _live_commands(new) - saved:
         raise ToolError("a live key with a command runs it by itself every few seconds, so it needs \"Allow running "
-                        "actions\" on in DisplayPad Settings > AI assistants. Ask the user to turn it on, or to add the "
+                        "actions\" on in DisplayPad Settings > Connections > AI assistants. Ask the user to turn it on, or to add the "
                         "command in the configurator (Live tab of the key).")
 
 
@@ -605,7 +605,7 @@ def test_actions(svc, a):
     if not svc.cfg["mcp"]["allow_run"]:
         raise ToolError("Running actions from an assistant is turned off. Save the actions on a key and let the user "
                         "press it, or ask the user to turn on \"Let assistants run actions\" in the DisplayPad app, "
-                        "Settings > AI assistants.")
+                        "Settings > Connections > AI assistants.")
     acts = a["actions"]
     if not isinstance(acts, list) or not acts:
         raise ToolError("actions must be a non-empty list")
@@ -772,7 +772,7 @@ TOOLS = [
     _tool(list_app_presets, "List ready-made app pages",
           "Ready-made pages with the most-used shortcuts of popular apps (Photoshop, Premiere Pro, DaVinci "
           "Resolve, Figma, VS Code, Zoom…) and OBS controls: each one's id, its apps, which are installed, its "
-          "keys, and \"setup\" when the app needs something turned on first (obs: Settings > OBS).",
+          "keys, and \"setup\" when the app needs something turned on first (obs: Settings > Connections > OBS).",
           read_only=True),
     _tool(add_app_preset, "Add a ready-made app page",
           "Create a page from a preset (list_app_presets), linked to the app so it comes up while the app is in "
@@ -807,7 +807,7 @@ TOOLS = [
           {"actions": {"type": "array", "items": ACTION, "minItems": 1}}, ("actions",),
           destructive=True, open_world=True),
     _tool(get_obs_info, "Check OBS",
-          "Whether DisplayPad can reach OBS Studio (Settings > OBS), with OBS's scenes (top first), the current "
+          "Whether DisplayPad can reach OBS Studio (Settings > Connections > OBS), with OBS's scenes (top first), the current "
           "scene, studio mode, and its audio sources and microphones, for \"obs\" actions.", read_only=True),
     _tool(list_apps, "List installed apps", "Names of the apps installed on this Mac, for \"open\" actions and link_page_to_apps.",
           read_only=True),

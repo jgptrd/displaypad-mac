@@ -161,7 +161,7 @@ When it opens, the DisplayPad rises into place:
   **Scenes** list, `#2` for the second, and so on, so a page keeps working when you rename
   scenes. Leave the audio source empty to mute every microphone at once. The editor lists
   your scenes and sources and says whether OBS can be reached. In studio mode, scene keys
-  change the preview. Set up the connection first in **Settings → OBS**.
+  change the preview. Set up the connection first in **Settings → Connections → OBS**.
 - **Live:** pick what the key shows (see [Live keys](#live-keys)). For a number (CPU,
   memory, battery…) choose **Text** or **Meter**. The values you can use in the key's
   **Name**, like `{time}` or `{value}`, are buttons that add them where the cursor is; the
@@ -175,24 +175,29 @@ changes, it asks which version to keep.
 
 ### Settings
 
-The **Settings** tab applies changes right away:
+The **Settings** tab applies changes right away. At the top, **Updates** shows the version
+you have and whether a newer one is out (see [Updates](#updates)). Under it, two tabs:
+
+**General**
 
 - **Language:** English (default) or Español.
 - **Appearance:** same as macOS, light or dark.
 - **DisplayPad:** key brightness, whether a key darkens while pressed, and the key corners.
   The pad's screens are square, so the service draws rounded corners into every picture,
   like the configurator shows them (12 px by default; 0 keeps them square).
+- **Floating pad:** on or off, its shortcut, and whether it is ready. See
+  [The floating pad](#the-floating-pad).
+- **About:** service and permission status, and where the configuration and log are.
+
+**Connections**
+
 - **OBS:** the connection to OBS Studio for the OBS keys. In OBS, choose **Tools →
   WebSocket Server Settings**, tick **Enable WebSocket server**, click **Show Connect
   Info** and copy the **Server Password** into **Password**. **Save and connect** saves it
   and shows OBS's version and scenes, or why it can't connect. The port is 4455 unless you
   changed it in OBS. The password is kept in `obs.json` next to the configuration, readable
   only by you, and never shown again in the configurator or to AI assistants.
-- **Floating pad:** on or off, its shortcut, and whether it is ready. See
-  [The floating pad](#the-floating-pad).
 - **AI assistants (MCP):** see below.
-- **About:** version and [updates](#updates), service and permission status, and where the
-  configuration and log are.
 
 ![The Settings tab: language, appearance, DisplayPad brightness and key corners, and the OBS connection](configurator-settings.png)
 
@@ -262,7 +267,7 @@ by hand, add `"live"` to the key (see [Key fields](#editing-the-configuration-by
   opens Music or Spotify. The first time, macOS asks whether DisplayPad may control the
   app; if you said no, the key says so and you can allow it in **System Settings → Privacy
   & Security → Automation**.
-- **OBS** uses the connection in **Settings → OBS** and is only asked while OBS is open.
+- **OBS** uses the connection in **Settings → Connections → OBS** and is only asked while OBS is open.
 
 Readings are only taken while a live key is on the pad or open in the configurator, each
 source once for all the keys that show it. Live keys share the ≈ 52 pictures per second of
@@ -464,7 +469,8 @@ Add `--all` to also delete your configuration and pictures.
 
 When a new version is published on GitHub, DisplayPad lets you know:
 
-- a banner at the top of the configurator, with **What's new** and **Update now**;
+- an **↑ Update to …** button in the configurator's header, on Keys and on Settings;
+- **Updates** at the top of **Settings**, with **What's new** and **Update now**;
 - a blue dot on the floating pad's configurator button;
 - a macOS notification from the DisplayPad app, once per version. The first time, macOS
   asks whether DisplayPad may send notifications. Clicking it opens the configurator.
@@ -472,12 +478,13 @@ When a new version is published on GitHub, DisplayPad lets you know:
 **Update now** downloads the new version from GitHub and installs it the same way
 `./install.sh` does: your pages and settings are kept. Save or discard unsaved changes
 first. It takes about a minute: the service restarts, the pad goes dark for a few seconds,
-and the configurator opens again on the new version. If something goes wrong, the banner
-says so and offers **Try again**; the version you had keeps working and the details are in
+and the configurator opens again on the new version. If something goes wrong, **Updates**
+says why and offers **Try again**; the version you had keeps working and the details are in
 `~/Library/Logs/DisplayPadMac-update.log`.
 
-**Settings → About** shows the version you have, the newest one and when it was checked,
-with **Check now**. Untick **Check for new versions by itself** to stop the checks;
+**Updates**, at the top of **Settings**, is always there: the version you have, the newest
+one and when it was checked, with **Check now**. Opening the configurator or Settings asks
+GitHub again when the last check is more than half an hour old. Untick **Check for new versions by itself** to stop the checks;
 **Check now** still works.
 
 **What is sent:** a minute after the service starts, and then every 6 hours, it asks
@@ -614,7 +621,7 @@ needs no extra permission for it.
 DDC/CI (turn DDC/CI on in the monitor's menu if it doesn't respond).
 
 `obs` talks to OBS Studio 28 or later through its WebSocket server (protocol 5), with the
-connection set in **Settings → OBS**. `stream`, `record`, `pause`, `virtualcam` and
+connection set in **Settings → Connections → OBS**. `stream`, `record`, `pause`, `virtualcam` and
 `studio` switch on and off with each press. A `scene` is a scene's name or `"#N"`, the
 Nth scene from the top of OBS's **Scenes** list; `next_scene` and `previous_scene` follow
 that list and go round. In studio mode scene changes go to the preview and `transition`
@@ -706,10 +713,10 @@ cd ~/Library/Application\ Support/DisplayPadMac
   keyboard shortcut, record another one.
 - **⌘ + middle click also opens a link in the browser:** Python is missing the
   Accessibility permission, so the click reaches the browser too.
-- **Update now failed:** the banner says why and the details are in
+- **Update now failed:** **Settings → Updates** says why and the details are in
   `~/Library/Logs/DisplayPadMac-update.log`. **Try again**, or update by hand: download
   the release's zip from GitHub and run `./install.sh` in it. "Could not check" in
-  **Settings → About** usually means the Mac was offline; it tries again in 30 minutes.
+  **Settings → Updates** usually means the Mac was offline; it tries again in 30 minutes.
 - **The DisplayPad app says the service is not responding:** check the log. If another
   program uses port 8765 the configurator can't start (the pad keeps working).
 - **Screen − / + doesn't change the external monitor:** turn DDC/CI on in the monitor's
@@ -722,7 +729,7 @@ cd ~/Library/Application\ Support/DisplayPadMac
   the file is missing. Bluetooth speakers can swallow the first moment of a short sound.
 - **An AI assistant can't connect:** check that **Allow AI assistants to connect** is on
   and that the service is running. A `401` means the access key is wrong or was replaced.
-- **OBS keys do nothing:** **Settings → OBS → Test connection** says why. OBS must be
+- **OBS keys do nothing:** **Settings → Connections → OBS → Test connection** says why. OBS must be
   open with **Tools → WebSocket Server Settings → Enable WebSocket server** on, and the
   password must match the one in **Show Connect Info**.
 - **A website key opens a new tab instead of going to the open one:** the **Try it**

@@ -6,7 +6,7 @@ configuration is kept.
 What is sent: one request for https://api.github.com/repos/<repo>/releases/latest, with a
 User-Agent naming DisplayPadMac and its version, and nothing about the Mac or the person.
 A minute after the service starts, then every 6 hours. Off with "check_updates": false
-(Settings > About); "Check now" still works then.
+(Settings > Updates); "Check now" still works then.
 
 Publishing a version (see docs/GUIDE.md, "Updates"): __version__ in __init__.py, a tag
 "v<version>" and a GitHub release for it with the zip from `git archive` attached

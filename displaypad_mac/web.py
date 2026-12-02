@@ -239,10 +239,10 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(405, b"method not allowed", "text/plain", {"Allow": "POST"})
         if not svc.cfg["mcp"]["enabled"]:
             return self._mcp_error(403, "AI assistants are turned off: turn on \"Allow AI assistants to connect\" "
-                                        "in the DisplayPad app, Settings > AI assistants")
+                                        "in the DisplayPad app, Settings > Connections > AI assistants")
         if not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + svc.mcp_token):
             return self._mcp_error(401, "missing or wrong access key: copy it from the DisplayPad app, "
-                                        "Settings > AI assistants (header \"Authorization: Bearer <key>\")")
+                                        "Settings > Connections > AI assistants (header \"Authorization: Bearer <key>\")")
         try:
             msg = json.loads(self._body() or b"null")
         except ValueError as e:
@@ -288,7 +288,7 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json(json.loads(data), headers={"X-Config-Rev": rev})
             except (OSError, ValueError) as e:
                 self._json({"error": t("could not read config.json: {error}", error=e)}, 500)
-        elif path == "/api/update":  # a newer version on GitHub? (Settings > About)
+        elif path == "/api/update":  # a newer version on GitHub? (Settings > Updates)
             self._json(svc.updates.status(notes=True))
         elif path == "/api/status":
             st = svc.status()

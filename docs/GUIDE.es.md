@@ -174,7 +174,7 @@ Al abrirse, el DisplayPad sube a su lugar:
   una página sigue funcionando si renombras escenas. Deja la fuente de audio vacía para
   silenciar todos los micrófonos a la vez. El editor muestra tus escenas y fuentes y dice
   si OBS responde. En modo estudio, las teclas de escena cambian la vista previa. Primero
-  configura la conexión en **Ajustes → OBS**.
+  configura la conexión en **Ajustes → Conexiones → OBS**.
 - **En vivo:** elige lo que muestra la tecla (ver [Teclas en vivo](#teclas-en-vivo)). Para
   un número (CPU, memoria, batería…) elige **Texto** o **Medidor**. Los valores que puedes
   usar en el **Nombre** de la tecla, como `{time}` o `{value}`, son botones que los añaden
@@ -189,7 +189,11 @@ pregunta qué versión conservar.
 
 ### Ajustes
 
-La pestaña **Ajustes** aplica los cambios al momento:
+La pestaña **Ajustes** aplica los cambios al momento. Arriba, **Actualizaciones** muestra la
+versión que tienes y si salió una más nueva (ver [Actualizaciones](#actualizaciones)). Debajo
+hay dos pestañas:
+
+**General**
 
 - **Idioma:** English (por defecto) o Español.
 - **Apariencia:** igual que macOS, clara u oscura.
@@ -197,6 +201,13 @@ La pestaña **Ajustes** aplica los cambios al momento:
   las teclas. Las pantallas del pad son cuadradas, así que el servicio dibuja esquinas
   redondeadas en cada imagen, como las muestra el configurador (12 px por defecto; 0 las deja
   cuadradas).
+- **Pad flotante:** activado o no, su atajo y si está listo. Ver
+  [El pad flotante](#el-pad-flotante).
+- **Acerca de:** estado del servicio y de los permisos, y dónde están la configuración y el
+  registro.
+
+**Conexiones**
+
 - **OBS:** la conexión con OBS Studio para las teclas de OBS. En OBS, elige
   **Herramientas → Ajustes del servidor WebSocket**, marca **Habilitar servidor WebSocket**,
   pulsa **Mostrar información de conexión** y copia la **Contraseña del servidor** en
@@ -204,11 +215,7 @@ La pestaña **Ajustes** aplica los cambios al momento:
   OBS, o por qué no se puede conectar. El puerto es 4455 salvo que lo hayas cambiado en OBS.
   La contraseña se guarda en `obs.json` junto a la configuración, legible solo por ti, y no
   se vuelve a mostrar en el configurador ni a los asistentes de IA.
-- **Pad flotante:** activado o no, su atajo y si está listo. Ver
-  [El pad flotante](#el-pad-flotante).
 - **Asistentes de IA (MCP):** ver abajo.
-- **Acerca de:** versión y [actualizaciones](#actualizaciones), estado del servicio y de los
-  permisos, y dónde están la configuración y el registro.
 
 ![La pestaña de Ajustes: idioma, apariencia, brillo y esquinas de las teclas del DisplayPad, y la conexión con OBS](configurator-settings.png)
 
@@ -283,7 +290,7 @@ sola en el pad, solo cuando cambia lo que muestra. En el configurador, abre la p
   vivo nunca abre Música ni Spotify. La primera vez, macOS pregunta si DisplayPad puede
   controlar la app; si dijiste que no, la tecla lo indica y puedes permitirlo en **Ajustes
   del Sistema → Privacidad y seguridad → Automatización**.
-- **OBS** usa la conexión de **Ajustes → OBS** y solo se consulta mientras OBS está abierto.
+- **OBS** usa la conexión de **Ajustes → Conexiones → OBS** y solo se consulta mientras OBS está abierto.
 
 Los datos solo se leen mientras una tecla en vivo está en el pad o abierta en el
 configurador, cada fuente una vez para todas las teclas que la muestran. Las teclas en vivo
@@ -490,7 +497,8 @@ Agrega `--all` para borrar también tu configuración e imágenes.
 
 Cuando se publica una versión nueva en GitHub, DisplayPad te avisa:
 
-- un aviso arriba en el configurador, con **Novedades** y **Actualizar ahora**;
+- un botón **↑ Actualizar a …** en la cabecera del configurador, en Teclas y en Ajustes;
+- **Actualizaciones** arriba en **Ajustes**, con **Novedades** y **Actualizar ahora**;
 - un punto azul en el botón del configurador del pad flotante;
 - una notificación de macOS de la app DisplayPad, una vez por versión. La primera vez,
   macOS pregunta si DisplayPad puede enviar notificaciones. Al hacer clic se abre el
@@ -499,12 +507,13 @@ Cuando se publica una versión nueva en GitHub, DisplayPad te avisa:
 **Actualizar ahora** descarga la versión nueva de GitHub y la instala igual que
 `./install.sh`: tus páginas y ajustes se mantienen. Guarda o descarta antes los cambios sin
 guardar. Toma cerca de un minuto: el servicio se reinicia, el pad se apaga unos segundos y
-el configurador vuelve a abrirse con la versión nueva. Si algo sale mal, el aviso lo dice y
-ofrece **Reintentar**; la versión que tenías sigue funcionando y los detalles están en
+el configurador vuelve a abrirse con la versión nueva. Si algo sale mal, **Actualizaciones**
+dice por qué y ofrece **Reintentar**; la versión que tenías sigue funcionando y los detalles están en
 `~/Library/Logs/DisplayPadMac-update.log`.
 
-**Ajustes → Acerca de** muestra la versión que tienes, la más nueva y cuándo se revisó, con
-**Revisar ahora**. Desmarca **Buscar versiones nuevas por sí solo** para dejar de revisar;
+**Actualizaciones**, arriba en **Ajustes**, siempre está: la versión que tienes, la más nueva
+y cuándo se revisó, con **Revisar ahora**. Al abrir el configurador o Ajustes se vuelve a
+preguntar a GitHub si la última revisión tiene más de media hora. Desmarca **Buscar versiones nuevas por sí solo** para dejar de revisar;
 **Revisar ahora** sigue funcionando.
 
 **Qué se envía:** un minuto después de que arranca el servicio, y luego cada 6 horas, le
@@ -643,7 +652,7 @@ no necesita ningún permiso más para ello.
 por DDC/CI (activa DDC/CI en el menú del monitor si no responde).
 
 `obs` habla con OBS Studio 28 o posterior por su servidor WebSocket (protocolo 5), con la
-conexión de **Ajustes → OBS**. `stream`, `record`, `pause`, `virtualcam` y `studio` se
+conexión de **Ajustes → Conexiones → OBS**. `stream`, `record`, `pause`, `virtualcam` y `studio` se
 encienden y apagan con cada pulsación. Una `scene` es el nombre de una escena o `"#N"`, la
 escena N desde arriba en la lista **Escenas** de OBS; `next_scene` y `previous_scene`
 siguen esa lista y dan la vuelta. En modo estudio los cambios de escena van a la vista
@@ -734,10 +743,10 @@ cd ~/Library/Application\ Support/DisplayPadMac
   ejecutar `./install.sh`. Si otra app ya usa un atajo de teclado, graba otro.
 - **⌘ + clic central también abre un enlace en el navegador:** a Python le falta el
   permiso de Accesibilidad, así que el clic también llega al navegador.
-- **Actualizar ahora falló:** el aviso dice por qué y los detalles están en
+- **Actualizar ahora falló:** **Ajustes → Actualizaciones** dice por qué y los detalles están en
   `~/Library/Logs/DisplayPadMac-update.log`. Pulsa **Reintentar**, o actualiza a mano:
   descarga el zip de la versión desde GitHub y ejecuta `./install.sh` en él. "No se pudo
-  revisar" en **Ajustes → Acerca de** suele significar que el Mac estaba sin conexión;
+  revisar" en **Ajustes → Actualizaciones** suele significar que el Mac estaba sin conexión;
   vuelve a intentarlo en 30 minutos.
 - **La app DisplayPad dice que el servicio no responde:** revisa el registro. Si otro
   programa usa el puerto 8765, el configurador no arranca (el pad sigue funcionando).
@@ -753,7 +762,7 @@ cd ~/Library/Application\ Support/DisplayPadMac
 - **Un asistente de IA no se conecta:** revisa que **Permitir que los asistentes de IA se
   conecten** esté activado y que el servicio esté en marcha. Un `401` significa que la clave
   de acceso es incorrecta o se reemplazó.
-- **Las teclas de OBS no hacen nada:** **Ajustes → OBS → Probar conexión** dice por qué.
+- **Las teclas de OBS no hacen nada:** **Ajustes → Conexiones → OBS → Probar conexión** dice por qué.
   OBS debe estar abierto con **Herramientas → Ajustes del servidor WebSocket → Habilitar
   servidor WebSocket** activado, y la contraseña debe ser la de **Mostrar información de
   conexión**.

@@ -324,10 +324,11 @@ aside.card { position: sticky; top: 72px; max-height: calc(100vh - 90px); overfl
 .ed-name small { display: block; }
 .ed-tabs { position: sticky; top: -16px; z-index: 2; display: flex; gap: 2px; margin: 16px -16px 0; padding: 0 10px;
   background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-.ed-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+.ed-tabs button, .set-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
   background: none; box-shadow: none; padding: 10px 10px 8px; margin-bottom: -1px; color: var(--muted); font-weight: 600; }
-.ed-tabs button:hover { color: var(--text); }
-.ed-tabs button[aria-selected=true], .ed-tabs button[aria-selected=true]:hover { color: var(--text); border-bottom-color: var(--accent); }
+.ed-tabs button:hover, .set-tabs button:hover { color: var(--text); }
+.ed-tabs button[aria-selected=true], .ed-tabs button[aria-selected=true]:hover,
+.set-tabs button[aria-selected=true], .set-tabs button[aria-selected=true]:hover { color: var(--text); border-bottom-color: var(--accent); }
 .ed-tabs .badge { font-size: 11px; line-height: 17px; min-width: 18px; padding: 0 6px; border-radius: 99px; text-align: center;
   background: var(--chip); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ed-tabs button[aria-selected=true] .badge { background: var(--accent-soft); color: var(--accent); }
@@ -472,7 +473,14 @@ dialog .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1
 #gate { max-width: 520px; margin: 12vh auto; text-align: center; padding: 0 16px; }
 header .seg button { padding: 3px 12px; }
 #settings { max-width: 860px; margin: 0 auto; padding: 16px 20px 40px; }
-#settings > .card + .card { margin-top: 16px; }
+#settings .card + .card, #settings .set-panel > .card:first-child { margin-top: 16px; }
+.set-tabs { display: flex; gap: 2px; margin-top: 18px; padding: 0 6px; border-bottom: 1px solid var(--line); }
+.set-tabs button { padding: 10px 12px 8px; font-size: 14px; }
+.upd-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.upd-top h2 { margin: 0; }
+.upd-top .upd-btns { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#upd-btn { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-weight: 600; }
+#upd-btn::before { content: "↑ "; }
 .set-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .set-row select { width: auto; min-width: 200px; }
 .obs-card .set-row input { width: 220px; max-width: 60%; }
@@ -502,8 +510,6 @@ dialog.crop-dlg p.hint { margin: 0 0 10px; }
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; }
 .ok-t { color: var(--ok); } .bad-t { color: var(--danger); } .warn-t { color: var(--warn-text); }
-.upd-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.banner .small-link { flex: none; align-self: center; color: inherit; font-weight: 600; }
 a { color: var(--accent); }
 /* In the DisplayPad app the page is the whole window: the header is its title bar, with the
    window buttons at its left (the app sets html.in-app, and html.fullscreen without them). */
@@ -531,6 +537,7 @@ html.in-app aside.card { top: 54px; max-height: calc(100vh - 72px); }
     <button id="nav-keys" aria-pressed="true" data-t="nav_keys"></button>
     <button id="nav-settings" aria-pressed="false" data-t="nav_settings"></button>
   </div>
+  <button id="upd-btn" class="small" hidden></button>
   <div class="spacer"></div>
   <span id="dirty" hidden data-t="unsaved"></span>
   <button id="discard" class="ghost" disabled data-t="discard"></button>
@@ -872,7 +879,11 @@ const STRINGS = {
     perm_ax_1: "Shortcuts, text and media keys will not work until you turn on “Python” in System Settings → Privacy & Security → Accessibility. If it is not listed, press + and choose ",
     config_err: "The configuration file has an error: ",
     cancel: "Cancel", ok: "OK",
-    set_general: "General", set_language: "Language", set_theme: "Appearance",
+    set_general: "Language and appearance", set_language: "Language", set_theme: "Appearance",
+    set_tab_general: "General", set_tab_conn: "Connections", set_tabs: "Settings sections",
+    upd_have: "This Mac has DisplayPad {v}",
+    upd_how: "Installing it takes about a minute: the service restarts, this window closes and opens again, and your pages and settings stay.", upd_hdr: "Update to {v}", upd_hdr_busy: "Updating…",
+    upd_hdr_failed: "Update failed",
     theme_system: "Same as macOS", theme_light: "Light", theme_dark: "Dark",
     set_applied: "Settings are saved as soon as you change them.", setting_failed: "Could not save the setting: {msg}",
     set_bright: "DisplayPad key brightness",
@@ -897,7 +908,7 @@ const STRINGS = {
     ai_off_note: "Turn it on to see how to connect.",
     ai_try: "Then ask, for example: “Add a page to my DisplayPad with my meeting apps.”",
     ai_warn: "Anyone with the access key can change your keys, and keys can run commands when you press them. Only give it to assistants you trust.",
-    set_about: "About", about_version: "Version", about_service: "Service", about_running: "Running",
+    set_about: "About", about_service: "Service", about_running: "Running",
     about_device: "DisplayPad", about_connected: "Connected", about_not_connected: "Not connected",
     about_input: "Input Monitoring", about_ax: "Accessibility", allowed: "Allowed", not_allowed: "Not allowed",
     about_anim: "Animations", about_anim_v: "{keys} animated key(s), {fps} frames/s",
@@ -906,7 +917,7 @@ const STRINGS = {
     upd_never: "not checked yet", upd_check: "Check now", upd_offline: "Could not check: {err}",
     upd_auto: "Check for new versions by itself",
     upd_auto_hint: "Every few hours the service asks GitHub for the latest release. Nothing about you or your Mac is sent.",
-    upd_b: "DisplayPad {v} is available. ", upd_1: "You have {cur}. Installing it takes about a minute: the service restarts, this window closes and opens again, and your pages and settings stay.",
+    upd_1: "You have {cur}. Installing it takes about a minute: the service restarts, this window closes and opens again, and your pages and settings stay.",
     upd_install: "Update now", upd_notes: "What's new", upd_downloading: "Downloading it…",
     upd_installing: "Installing it: this window closes and opens again in about a minute.",
     upd_failed: "The update didn't finish: {msg}", upd_retry: "Try again",
@@ -1181,7 +1192,11 @@ const STRINGS = {
     perm_ax_1: "Los atajos, el texto y las teclas multimedia no funcionarán hasta que actives «Python» en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. Si no aparece, pulsa + y elige ",
     config_err: "El archivo de configuración tiene un error: ",
     cancel: "Cancelar", ok: "Aceptar",
-    set_general: "General", set_language: "Idioma", set_theme: "Apariencia",
+    set_general: "Idioma y apariencia", set_language: "Idioma", set_theme: "Apariencia",
+    set_tab_general: "General", set_tab_conn: "Conexiones", set_tabs: "Secciones de los ajustes",
+    upd_have: "Este Mac tiene DisplayPad {v}",
+    upd_how: "Instalarla toma cerca de un minuto: el servicio se reinicia, esta ventana se cierra y vuelve a abrirse, y tus páginas y ajustes se mantienen.", upd_hdr: "Actualizar a {v}", upd_hdr_busy: "Actualizando…",
+    upd_hdr_failed: "No se pudo actualizar",
     theme_system: "Igual que macOS", theme_light: "Clara", theme_dark: "Oscura",
     set_applied: "Los ajustes se guardan en cuanto los cambias.", setting_failed: "No se pudo guardar el ajuste: {msg}",
     set_bright: "Brillo de las teclas del DisplayPad",
@@ -1206,7 +1221,7 @@ const STRINGS = {
     ai_off_note: "Actívalo para ver cómo conectar.",
     ai_try: "Luego pide, por ejemplo: «Agrega a mi DisplayPad una página con mis apps de reuniones».",
     ai_warn: "Quien tenga la clave de acceso puede cambiar tus teclas, y las teclas pueden ejecutar comandos al pulsarlas. Dásela solo a asistentes de confianza.",
-    set_about: "Acerca de", about_version: "Versión", about_service: "Servicio", about_running: "En marcha",
+    set_about: "Acerca de", about_service: "Servicio", about_running: "En marcha",
     about_device: "DisplayPad", about_connected: "Conectado", about_not_connected: "Sin conectar",
     about_input: "Monitoreo de entrada", about_ax: "Accesibilidad", allowed: "Permitido", not_allowed: "Sin permiso",
     about_anim: "Animaciones", about_anim_v: "{keys} tecla(s) animada(s), {fps} cuadros/s",
@@ -1215,7 +1230,7 @@ const STRINGS = {
     upd_never: "aún sin revisar", upd_check: "Revisar ahora", upd_offline: "No se pudo revisar: {err}",
     upd_auto: "Buscar versiones nuevas por sí solo",
     upd_auto_hint: "Cada pocas horas el servicio le pregunta a GitHub por la última versión publicada. No se envía nada sobre ti ni sobre tu Mac.",
-    upd_b: "Ya está disponible DisplayPad {v}. ", upd_1: "Tienes la {cur}. Instalarla toma cerca de un minuto: el servicio se reinicia, esta ventana se cierra y vuelve a abrirse, y tus páginas y ajustes se mantienen.",
+    upd_1: "Tienes la {cur}. Instalarla toma cerca de un minuto: el servicio se reinicia, esta ventana se cierra y vuelve a abrirse, y tus páginas y ajustes se mantienen.",
     upd_install: "Actualizar ahora", upd_notes: "Novedades", upd_downloading: "Descargándola…",
     upd_installing: "Instalándola: esta ventana se cierra y vuelve a abrirse en cerca de un minuto.",
     upd_failed: "La actualización no terminó: {msg}", upd_retry: "Reintentar",
@@ -2820,7 +2835,7 @@ function obsFields(a) {
       state.className = "obs-state bad-t";
       state.replaceChildren("✗ " + info.error + " ",
         h("button", { type: "button", class: "small", text: t("obs_retry"), onclick: () => { state.textContent = t("obs_checking"); show(true); } }),
-        " ", h("button", { type: "button", class: "small", text: t("obs_open_set"), onclick: () => setView("settings") }));
+        " ", h("button", { type: "button", class: "small", text: t("obs_open_set"), onclick: () => setView("settings", "conn") }));
     }
   });
   show(false);
@@ -3449,10 +3464,9 @@ function renderStatus(down = false) {
   else if (status.pad_problem === "replug") { c.className = "pill bad"; c.textContent = t("replug"); c.title = t("replug_tip"); }
   else { c.className = "pill bad"; c.textContent = t("disconnected"); }
   if (view === "settings") { renderAbout(down); paintPopup(); }
+  paintUpdate(down);
   const box = $("#banners");
-  const up = status.update || {};
-  const sig = down ? "down" : JSON.stringify([LANG, status.input_monitoring, status.accessibility && 1, usesAccess(), status.config_error, status.macros_playing,
-    up.available && up.latest, up.state, up.message]);
+  const sig = down ? "down" : JSON.stringify([LANG, status.input_monitoring, status.accessibility && 1, usesAccess(), status.config_error, status.macros_playing]);
   if (sig === renderStatus.sig) return;
   renderStatus.sig = sig;
   box.querySelectorAll(".perm").forEach(b => b.remove());
@@ -3469,15 +3483,6 @@ function renderStatus(down = false) {
       h("button", { class: "small", onclick: () => perm("accessibility"), text: t("open_settings") }), restart()));
   if (status.config_error)
     box.append(h("div", { class: "banner err perm" }, h("div", {}, h("b", { text: t("config_err") }), status.config_error)));
-  if (up.available) { // a newer version on GitHub (update.py)
-    const working = up.state === "downloading" || up.state === "installing";
-    box.append(h("div", { class: "banner perm update" + (up.state === "failed" ? " err" : "") }, h("div", {},
-      h("b", { text: t("upd_b", { v: up.latest }) }),
-      up.state === "downloading" ? t("upd_downloading") : up.state === "installing" ? t("upd_installing")
-        : up.state === "failed" ? t("upd_failed", { msg: up.message }) : t("upd_1", { cur: up.current })),
-      h("a", { class: "small-link", href: up.url, target: "_blank", rel: "noopener", text: t("upd_notes") }),
-      working ? null : h("button", { class: "small primary", onclick: installUpdate, text: up.state === "failed" ? t("upd_retry") : t("upd_install") })));
-  }
   if (status.macros_playing > 0)
     box.append(h("div", { class: "banner perm" }, h("div", { text: t("playing", { n: status.macros_playing }) }),
       h("button", { class: "small", text: t("stop_macros"),
@@ -3496,23 +3501,58 @@ async function installUpdate() {
   try { status.update = await postJSON("/api/update/install", {}); renderStatus(); }
   catch (e) { toast(e.message); }
 }
-async function checkUpdate() {
+async function checkUpdate(quiet = false) {
   try {
     status.update = await postJSON("/api/update/check", {});
     renderStatus();
     const up = status.update;
+    if (quiet) return;
     if (up.error) toast(t("upd_offline", { err: up.error }));
     else if (!up.available) toast(t("upd_current") + " (" + up.current + ")");
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!quiet) toast(e.message); }
 }
-function updateRow() {
-  const up = status.update || {};
+// When the configurator opens, and when Settings opens: GitHub is asked again if the
+// service hasn't asked in the last half hour (the service itself asks every 6 hours).
+function checkIfStale() {
+  const up = status.update;
+  const now = Date.now() / 1000;
+  if (!up || up.state !== "idle" || checkIfStale.busy || now - (checkIfStale.at || 0) < 600) return; // offline: every 10 min at most
+  if (up.checked && now - up.checked < 1800) return;
+  checkIfStale.busy = true; checkIfStale.at = now;
+  checkUpdate(true).finally(() => { checkIfStale.busy = false; });
+}
+// A newer version: a button in the header (Keys and Settings), and the Updates card at the
+// top of Settings, which is always there.
+function paintUpdate(down = false) {
+  const up = status.update || {}, btn = $("#upd-btn");
+  const working = up.state === "downloading" || up.state === "installing";
+  btn.hidden = down || !up.available;
+  btn.disabled = working;
+  btn.textContent = working ? t("upd_hdr_busy") : up.state === "failed" ? t("upd_hdr_failed") : t("upd_hdr", { v: up.latest });
+  btn.title = up.state === "failed" ? t("upd_failed", { msg: up.message }) : working ? "" : t("upd_1", { cur: up.current });
+  const card = $("#upd-card");
+  if (!card) return;
+  const sig = JSON.stringify([LANG, down, up]);
+  if (card.dataset.sig === sig) return; // the same: its buttons stay put under the mouse
+  card.dataset.sig = sig;
   const when = up.checked ? new Date(up.checked * 1000).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" }) : "";
-  const said = up.available ? h("span", { class: "warn-t", text: t("upd_new", { v: up.latest }) })
+  const said = up.available ? h("b", { class: "warn-t", text: t("upd_new", { v: up.latest }) })
     : up.error ? h("span", { class: "bad-t", text: t("upd_offline", { err: up.error }) })
-    : up.checked ? h("span", { class: "ok-t", text: t("upd_current") }) : h("span", { class: "hint", text: t("upd_never") });
-  return h("span", { class: "upd-row" }, said, when ? h("small", { class: "hint", text: " · " + t("upd_checked", { when }) }) : null,
-    h("button", { class: "small", text: t("upd_check"), disabled: up.state === "checking", onclick: checkUpdate }));
+    : up.checked ? h("span", { class: "ok-t", text: "✓ " + t("upd_current") }) : h("span", { class: "hint", text: t("upd_never") });
+  const msg = up.state === "downloading" ? t("upd_downloading") : up.state === "installing" ? t("upd_installing")
+    : up.state === "failed" ? t("upd_failed", { msg: up.message }) : up.available ? t("upd_how") : "";
+  card.replaceChildren(
+    h("div", { class: "upd-top" }, h("h2", { text: t("about_updates") }), said,
+      h("div", { class: "upd-btns" },
+        up.available ? h("a", { href: up.url, target: "_blank", rel: "noopener", text: t("upd_notes") }) : null,
+        h("button", { type: "button", class: "small", text: t("upd_check"), disabled: down || up.state === "checking" || working,
+          onclick: () => checkUpdate() }),
+        up.available && !working ? h("button", { type: "button", class: "small primary", onclick: installUpdate,
+          text: up.state === "failed" ? t("upd_retry") : t("upd_install") }) : null)),
+    h("small", {}, t("upd_have", { v: up.current || status.version || "—" }), when ? " · " + t("upd_checked", { when }) : ""),
+    msg ? h("p", { class: up.state === "failed" ? "bad-t" : "", style: "margin:0", text: msg }) : null,
+    h("div", {}, h("label", { class: "check" }, h("input", { type: "checkbox", checked: cfg.check_updates !== false,
+      onchange: e => setSetting({ check_updates: e.target.checked }) }), t("upd_auto")), h("small", { text: t("upd_auto_hint") })));
 }
 function justUpdated() { // once, in the window that opens after an update
   const v = status.update?.just_updated;
@@ -3532,7 +3572,7 @@ let pollTimer;
 async function poll() {
   clearTimeout(pollTimer);
   const wasAccess = status.accessibility;
-  try { status = await getJSON("/api/status"); renderStatus(); justUpdated(); }
+  try { status = await getJSON("/api/status"); renderStatus(); justUpdated(); checkIfStale(); }
   catch { renderStatus(true); }
   if (status.page_build && /^[0-9a-f]{12}$/.test(PAGE_BUILD) && status.page_build !== PAGE_BUILD) outdated();
   if (wasAccess !== status.accessibility && cfg) renderActions();
@@ -3586,8 +3626,9 @@ async function setSetting(patch) {
     return false;
   } finally { busy--; }
 }
-function setView(v) {
+function setView(v, tab) {
   view = v;
+  if (tab) setTab = tab;
   $("#main").hidden = v !== "keys"; $("#settings").hidden = v !== "settings";
   $("#nav-keys").setAttribute("aria-pressed", String(v === "keys"));
   $("#nav-settings").setAttribute("aria-pressed", String(v === "settings"));
@@ -3660,15 +3701,41 @@ async function renderSettings(refresh = false) {
 
   const about = h("div", { class: "card stack" }, h("h2", { text: t("set_about") }),
     h("dl", { class: "kv", id: "about-kv" }),
-    h("div", {}, h("label", { class: "check" }, h("input", { type: "checkbox", checked: cfg.check_updates !== false,
-      onchange: e => setSetting({ check_updates: e.target.checked }) }), t("upd_auto")), h("small", { text: t("upd_auto_hint") })),
     h("p", { class: "hint", style: "margin:0", text: t("about_ai") }),
     h("p", { style: "margin:0" }, h("a", { href: REPO_URL, target: "_blank", rel: "noopener", text: t("about_source") })));
 
-  $("#settings").replaceChildren(general, pad, popupCard(), await obsCard(refresh), ai, about);
+  // Updates stay on top; under them, General (this Mac and the pad) and Connections (OBS, AI assistants)
+  const panels = {
+    general: h("div", { class: "set-panel", id: "setp-general", role: "tabpanel", "aria-labelledby": "sett-general" }, general, pad, popupCard(), about),
+    conn: h("div", { class: "set-panel", id: "setp-conn", role: "tabpanel", "aria-labelledby": "sett-conn" }, await obsCard(refresh), ai),
+  };
+  const btns = {};
+  const show = (id, focus) => {
+    setTab = id;
+    try { localStorage.setItem("dp-set-tab", id); } catch {}
+    for (const x of SET_TABS) {
+      btns[x].setAttribute("aria-selected", String(x === id)); btns[x].tabIndex = x === id ? 0 : -1;
+      panels[x].hidden = x !== id;
+    }
+    if (focus) btns[id].focus();
+  };
+  const bar = h("div", { class: "set-tabs", role: "tablist", "aria-label": t("set_tabs") },
+    SET_TABS.map((id, i) => btns[id] = h("button", { type: "button", role: "tab", id: "sett-" + id, "aria-controls": "setp-" + id,
+      text: t(id === "conn" ? "set_tab_conn" : "set_tab_general"), onclick: () => show(id),
+      onkeydown: e => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: SET_TABS.length - 1 }[e.key];
+        if (to == null) return;
+        e.preventDefault(); show(SET_TABS[(to + SET_TABS.length) % SET_TABS.length], true);
+      } })));
+  $("#settings").replaceChildren(h("div", { class: "card stack", id: "upd-card" }), bar, panels.general, panels.conn);
+  show(SET_TABS.includes(setTab) ? setTab : "general");
   renderAbout();
   paintPopup();
+  paintUpdate();
+  if (refresh) checkIfStale();
 }
+const SET_TABS = ["general", "conn"];
+let setTab = (() => { try { const v = localStorage.getItem("dp-set-tab"); return SET_TABS.includes(v) ? v : "general"; } catch { return "general"; } })();
 const POPUP_DEFAULT = "cmd+middle_click";
 const popupSet = () => ({ enabled: true, trigger: POPUP_DEFAULT, ...(cfg.popup || {}) });
 function popupCard() { // the floating pad: on or off, its shortcut, and whether it works
@@ -3750,13 +3817,11 @@ function renderAbout(down = false) {
   const kv = $("#about-kv");
   if (!kv) return;
   const sig = JSON.stringify([LANG, down, status.version, status.connected, status.input_monitoring, status.accessibility,
-    status.animation?.keys, status.animation?.fps, status.config_path, status.log_path, status.update]);
+    status.animation?.keys, status.animation?.fps, status.config_path, status.log_path]);
   if (kv.dataset.sig === sig) return; // the same: its buttons stay put under the mouse
   kv.dataset.sig = sig;
   const yes = (ok, a, b) => h("span", { class: ok ? "ok-t" : "bad-t", text: ok ? a : b });
   const rows = [
-    [t("about_version"), status.version || "—"],
-    [t("about_updates"), updateRow()],
     [t("about_service"), yes(!down, t("about_running"), t("svc_down"))],
     [t("about_device"), yes(!!status.connected, t("about_connected"), t("about_not_connected"))],
     [t("about_input"), yes(status.input_monitoring === "granted", t("allowed"), t("not_allowed"))],
@@ -3793,6 +3858,7 @@ $("#save").onclick = () => save();
 $("#discard").onclick = discard;
 $("#nav-keys").onclick = () => setView("keys");
 $("#nav-settings").onclick = () => setView("settings");
+$("#upd-btn").onclick = () => status.update?.state === "failed" ? setView("settings") : installUpdate();
 $("#pg-show").onclick = async () => {
   if (JSON.stringify(cfg.pages[page]) !== JSON.stringify(JSON.parse(saved).pages[page])) return toast(t("save_page_first"));
   await postJSON("/api/show-page", { page: where() }); setTimeout(poll, 600);
